@@ -1,0 +1,14 @@
+{
+  "name": "campustask-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CampusTask - Frontend Manajemen Tugas & Proyek Mahasiswa (Kelompok gajahsemut - CAK3EAB3)",
+  "scripts": {
+    "dev": "node server.js",
+    "build": "echo \"Static build ready\"",
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
