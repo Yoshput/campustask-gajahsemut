@@ -1185,7 +1185,7 @@
 
 <script>
 const API_BASE = window.CAMPUSTASK_API || 'http://localhost:5000/api';
-const STORAGE_KEY = 'campustask_gajahsemut_v2';
+const STORAGE_KEY = 'campustask_gajahsemut_v3';
 
 const DEFAULT_DATA = {
   users: [
@@ -1200,11 +1200,14 @@ const DEFAULT_DATA = {
     { id: 'c3', code: 'CAK3DEF2', name: 'Keamanan Informasi', lecturer: 'Dosen Pengampu', semester: '5' }
   ],
   tasks: [
-    { id: 't1', title: 'Konsep Aplikasi, 3 Entitas JSON dan Tabel Fitur', courseId: 'c1', assigneeId: 'u1', deadline: '2026-12-30', priority: 'High', status: 'Done' },
-    { id: 't2', title: 'Wireframe Frontend dan Esai Subnetting /24', courseId: 'c1', assigneeId: 'u1', deadline: '2026-12-30', priority: 'High', status: 'Done' },
-    { id: 't3', title: 'Implementasi Backend Flask HTTP JSON API', courseId: 'c1', assigneeId: 'u2', deadline: '2026-12-31', priority: 'High', status: 'Done' },
-    { id: 't4', title: 'Implementasi Frontend Responsif dan Deploy Vercel', courseId: 'c1', assigneeId: 'u1', deadline: '2026-12-31', priority: 'High', status: 'In Progress' },
-    { id: 't5', title: 'Provisioning EC2 Apache2 dan Application Load Balancer', courseId: 'c1', assigneeId: 'u1', deadline: '2027-01-03', priority: 'Medium', status: 'To Do' }
+    { id: 't1', title: 'Konsep Aplikasi, 3 Entitas JSON dan Wireframe Frontend', courseId: 'c1', assigneeId: 'u1', deadline: '2026-12-30', priority: 'High', status: 'Done' },
+    { id: 't2', title: 'Implementasi Frontend Responsif dan Deploy Vercel', courseId: 'c1', assigneeId: 'u1', deadline: '2026-12-30', priority: 'High', status: 'Done' },
+    { id: 't3', title: 'Implementasi Backend Flask HTTP JSON API', courseId: 'c1', assigneeId: 'u2', deadline: '2026-12-30', priority: 'High', status: 'Done' },
+    { id: 't4', title: 'Analisis Subnetting /24 dan Permasalahan Arsitektur EC2', courseId: 'c1', assigneeId: 'u3', deadline: '2026-12-30', priority: 'High', status: 'Done' },
+    { id: 't5', title: 'Perancangan Arsitektur Three-Tier dan Load Balancing', courseId: 'c1', assigneeId: 'u4', deadline: '2026-12-30', priority: 'High', status: 'Done' },
+    { id: 't6', title: 'Konfigurasi EC2 Apache2, Nginx dan Application Load Balancer', courseId: 'c1', assigneeId: 'u1', deadline: '2027-01-02', priority: 'Medium', status: 'In Progress' },
+    { id: 't7', title: 'Konfigurasi Auto Scaling Group dan Pengujian Jadwal ASG', courseId: 'c1', assigneeId: 'u3', deadline: '2027-01-02', priority: 'Medium', status: 'In Progress' },
+    { id: 't8', title: 'Integrasi Pengujian Publik dan Finalisasi Dokumentasi', courseId: 'c1', assigneeId: 'u4', deadline: '2027-01-03', priority: 'Medium', status: 'To Do' }
   ]
 };
 
