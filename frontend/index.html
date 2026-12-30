@@ -3,169 +3,1122 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>CampusTask — Manajemen Tugas Mahasiswa</title>
+<title>CampusTask - Manajemen Tugas Mahasiswa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <style>
   :root {
     --primary: #2563EB;
-    --primary-dark: #1D4ED8;
+    --primary-hover: #1D4ED8;
+    --primary-soft: #EFF6FF;
     --secondary: #0EA5E9;
-    --bg: #F4F7FC;
+    --bg: #F6F8FC;
     --surface: #FFFFFF;
-    --border: #E2E8F0;
+    --surface-subtle: #F8FAFC;
+    --border: #E5EAF2;
+    --border-strong: #CBD5E1;
     --text: #0F172A;
+    --text-secondary: #334155;
     --muted: #64748B;
-    --success: #16A34A;
-    --warning: #D97706;
-    --danger: #DC2626;
+    --success: #15803D;
+    --success-soft: #DCFCE7;
+    --warning: #B45309;
+    --warning-soft: #FEF3C7;
+    --danger: #B91C1C;
+    --danger-soft: #FEE2E2;
+    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.08);
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 18px;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
-  body { background: var(--bg); color: var(--text); min-height: 100vh; }
 
-  /* Layout */
-  .app { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
-  aside {
-    background: var(--surface); border-right: 1px solid var(--border); padding: 20px 16px;
-    display: flex; flex-direction: column; gap: 20px;
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
   }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; color: var(--primary); }
-  .brand-badge {
-    width: 34px; height: 34px; border-radius: 10px;
-    background: linear-gradient(135deg, var(--primary), var(--secondary));
-    color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800;
+
+  html, body {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
-  nav { display: flex; flex-direction: column; gap: 4px; }
+
+  button, input, select {
+    font-family: inherit;
+  }
+
+  /* App Shell */
+  .app {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: 100vh;
+  }
+
+  /* Sidebar */
+  aside.sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 30;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 2px 8px;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
+  }
+
+  .brand-name {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.35px;
+    color: var(--text);
+  }
+
+  nav.nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
   .nav-btn {
-    display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
-    border: none; background: transparent; color: var(--muted); font-size: 14px; font-weight: 600;
-    cursor: pointer; text-align: left; transition: 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.14s ease;
+    width: 100%;
   }
-  .nav-btn:hover { background: #EFF6FF; color: var(--primary); }
-  .nav-btn.active { background: #EFF6FF; color: var(--primary); }
-  .group-chip {
-    margin-top: auto; padding: 12px; border-radius: 12px; background: #F8FAFC;
-    border: 1px solid var(--border); font-size: 12px; color: var(--muted);
-  }
-  .group-chip strong { color: var(--text); display: block; margin-bottom: 2px; }
 
-  main { padding: 24px 28px; overflow-x: hidden; }
-  header.topbar {
-    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
-    margin-bottom: 22px;
+  .nav-btn svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    stroke-width: 1.85;
   }
-  h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.3px; }
-  .subtitle { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+
+  .nav-btn:hover {
+    background: var(--surface-subtle);
+    color: var(--text);
+  }
+
+  .nav-btn.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-color: rgba(37, 99, 235, 0.14);
+  }
+
+  .nav-btn:active {
+    transform: scale(0.985);
+  }
+
+  .nav-badge {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #F1F5F9;
+    color: var(--muted);
+  }
+
+  .nav-btn.active .nav-badge {
+    background: rgba(37, 99, 235, 0.14);
+    color: var(--primary);
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 14px;
+    border-radius: var(--radius-md);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .sidebar-footer-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .sidebar-footer-meta {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .api-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--secondary);
+    flex-shrink: 0;
+  }
+
+  .status-dot.online {
+    background: #16A34A;
+  }
+
+  /* Mobile Top Bar & Drawer */
+  .mobile-bar {
+    display: none;
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .icon-btn:hover {
+    background: var(--surface-subtle);
+    border-color: var(--border-strong);
+  }
+
+  .drawer-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.42);
+    backdrop-filter: blur(3px);
+    z-index: 40;
+  }
+
+  /* Main Area */
+  main.workspace {
+    padding: 32px 36px 48px;
+    max-width: 1240px;
+    width: 100%;
+    margin: 0 auto;
+    overflow-x: hidden;
+  }
+
+  header.page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  h1.page-title {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  p.page-desc {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 5px;
+    line-height: 1.45;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Buttons */
   .btn {
-    border: none; border-radius: 10px; padding: 9px 16px; font-size: 13px; font-weight: 600;
-    cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 9px 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+    white-space: nowrap;
   }
-  .btn-primary { background: var(--primary); color: #fff; }
-  .btn-primary:hover { background: var(--primary-dark); }
-  .btn-ghost { background: #fff; border: 1px solid var(--border); color: var(--text); }
-  .btn-danger { background: #FEE2E2; color: var(--danger); }
 
-  /* Stats */
-  .stats { display: grid; grid-template-columns: repeat(4, minmax(160px, 1fr)); gap: 14px; margin-bottom: 22px; }
+  .btn svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2;
+  }
+
+  .btn:active {
+    transform: scale(0.975);
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22);
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-hover);
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+  }
+
+  .btn-ghost {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text-secondary);
+  }
+
+  .btn-ghost:hover {
+    background: var(--surface-subtle);
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  .btn-danger-soft {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .btn-danger-soft:hover {
+    background: #FECACA;
+  }
+
+  .btn-sm {
+    padding: 6px 10px;
+    font-size: 12.5px;
+    border-radius: 8px;
+  }
+
+  /* View Container */
+  #viewContent {
+    will-change: transform, opacity;
+  }
+
+  /* KPI Stats */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
   .stat-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-xs);
+    transition: border-color 0.18s ease, transform 0.2s ease, box-shadow 0.2s ease;
   }
-  .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
-  .stat-val { font-size: 26px; font-weight: 800; margin-top: 6px; color: var(--text); }
 
-  /* Filters */
-  .toolbar {
-    display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px;
-    background: var(--surface); padding: 12px; border-radius: 14px; border: 1px solid var(--border);
+  .stat-card:hover {
+    border-color: #CBD5E1;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
   }
-  .input, select {
-    border: 1px solid var(--border); border-radius: 9px; padding: 8px 12px;
-    font-size: 13px; outline: none; background: #fff; color: var(--text);
-  }
-  .input:focus, select:focus { border-color: var(--primary); }
-  .grow { flex: 1; min-width: 180px; }
 
-  /* Table / Cards */
+  .stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .stat-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .stat-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-subtle);
+    color: var(--primary);
+  }
+
+  .stat-icon.is-green {
+    background: var(--success-soft);
+    color: var(--success);
+  }
+
+  .stat-icon.is-sky {
+    background: #E0F2FE;
+    color: #0369A1;
+  }
+
+  .stat-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .stat-val {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.6px;
+    margin-top: 10px;
+    color: var(--text);
+    line-height: 1.1;
+  }
+
+  .stat-foot {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* Dashboard 2-column split */
+  .dash-grid {
+    display: grid;
+    grid-template-columns: 1.65fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  /* Surface Card */
   .card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-    padding: 18px; overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    box-shadow: var(--shadow-xs);
   }
-  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  th { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 12px; }
-  td { padding: 12px; border-bottom: 1px solid #F1F5F9; vertical-align: middle; }
-  tr:last-child td { border-bottom: none; }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* Filter Toolbar */
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 18px;
+    background: var(--surface);
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .input, select {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 13.5px;
+    color: var(--text);
+    background: var(--surface);
+    outline: none;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .search-wrap .input {
+    width: 100%;
+    padding-left: 36px;
+  }
+
+  .input:focus, select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+
+  /* Table */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  th {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #F1F5F9;
+    vertical-align: middle;
+    color: var(--text-secondary);
+  }
+
+  tbody tr {
+    transition: background-color 0.14s ease;
+  }
+
+  tbody tr:hover {
+    background: #FAFBFD;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .task-name {
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .code-pill {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: #F1F5F9;
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  /* Status & Priority Badges */
   .badge {
-    display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
   }
+
+  .badge-btn {
+    border: none;
+    cursor: pointer;
+    transition: filter 0.14s ease, transform 0.12s ease;
+  }
+
+  .badge-btn:hover {
+    filter: brightness(0.96);
+  }
+
+  .badge-btn:active {
+    transform: scale(0.96);
+  }
+
   .b-todo { background: #F1F5F9; color: #475569; }
-  .b-prog { background: #DBEAFE; color: var(--primary-dark); }
-  .b-done { background: #DCFCE7; color: var(--success); }
-  .b-high { background: #FEE2E2; color: var(--danger); }
-  .b-med  { background: #FEF3C7; color: var(--warning); }
+  .b-prog { background: #DBEAFE; color: #1D4ED8; }
+  .b-done { background: var(--success-soft); color: var(--success); }
+  .b-high { background: var(--danger-soft); color: var(--danger); }
+  .b-med  { background: var(--warning-soft); color: var(--warning); }
+  .b-low  { background: #F1F5F9; color: #475569; }
 
-  /* Members grid (Tugas 12 special page) */
-  .members-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .action-group {
+    display: inline-flex;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  /* Progress list on Dashboard */
+  .progress-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .progress-row-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .progress-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .progress-pct {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .progress-track {
+    height: 7px;
+    background: #E2E8F0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 999px;
+    transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .progress-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Courses Grid */
+  .courses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 16px;
+  }
+
+  .course-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: var(--shadow-xs);
+    transition: border-color 0.18s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .course-card:hover {
+    border-color: #CBD5E1;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .course-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .course-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.35;
+  }
+
+  .course-meta {
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  /* Members Grid (Tugas 12) */
+  .members-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 16px;
+  }
+
   .member-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
-    display: flex; flex-direction: column; gap: 8px;
-  }
-  .avatar {
-    width: 48px; height: 48px; border-radius: 14px;
-    background: linear-gradient(135deg, var(--primary), var(--secondary));
-    color: #fff; font-weight: 800; font-size: 18px;
-    display: flex; align-items: center; justify-content: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: var(--shadow-xs);
+    transition: border-color 0.18s ease, transform 0.2s ease, box-shadow 0.2s ease;
   }
 
-  /* Auth view */
-  .auth-wrap { max-width: 420px; margin: 40px auto; background: var(--surface); padding: 28px; border-radius: 18px; border: 1px solid var(--border); }
-  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
-  .field label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .member-card:hover {
+    border-color: #BFDBFE;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .member-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid rgba(37, 99, 235, 0.16);
+    font-weight: 800;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .member-name {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .member-nim {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--primary);
+    margin-top: 2px;
+  }
+
+  .member-role {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.45;
+  }
+
+  .member-email {
+    font-size: 12px;
+    color: var(--muted);
+    word-break: break-all;
+  }
+
+  .member-foot {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid #F1F5F9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Auth Card */
+  .auth-wrap {
+    max-width: 420px;
+    margin: 18px auto 0;
+    background: var(--surface);
+    padding: 28px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 4px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    margin-bottom: 20px;
+  }
+
+  .auth-tab {
+    border: none;
+    background: transparent;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .auth-tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .field .input, .field select {
+    width: 100%;
+  }
+
+  /* Mobile Task Cards (shown on small screens) */
+  .mobile-task-list {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .mobile-task-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .mobile-task-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .mobile-task-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 10px;
+    border-top: 1px solid #F1F5F9;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
 
   /* Modal */
   .modal-bg {
-    position: fixed; inset: 0; background: rgba(15,23,42,0.45);
-    display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 60;
+    padding: 16px;
   }
-  .modal-bg.open { display: flex; }
-  .modal { background: #fff; border-radius: 16px; width: 100%; max-width: 460px; padding: 22px; }
-  .modal h3 { margin-bottom: 14px; font-size: 17px; }
-  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+  .modal-bg.open {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 470px;
+    padding: 24px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  .modal-head h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .modal-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    background: #0F172A;
+    color: #FFFFFF;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 500;
+    box-shadow: var(--shadow-md);
+    display: none;
+    align-items: center;
+    gap: 9px;
+    z-index: 80;
+    max-width: calc(100vw - 32px);
+  }
+
+  .toast svg {
+    width: 17px;
+    height: 17px;
+    color: #4ADE80;
+    flex-shrink: 0;
+  }
+
+  .empty-state {
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Responsive Breakpoints */
+  @media (max-width: 1080px) {
+    .dash-grid {
+      grid-template-columns: 1fr;
+    }
+    .stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
 
   @media (max-width: 860px) {
-    .app { grid-template-columns: 1fr; }
-    aside { flex-direction: row; flex-wrap: wrap; align-items: center; border-right: none; border-bottom: 1px solid var(--border); }
-    nav { flex-direction: row; flex-wrap: wrap; }
-    .group-chip { display: none; }
-    .stats { grid-template-columns: repeat(2, 1fr); }
+    .app {
+      grid-template-columns: 1fr;
+    }
+    .mobile-bar {
+      display: flex;
+    }
+    aside.sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 272px;
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: var(--shadow-md);
+    }
+    aside.sidebar.mobile-open {
+      transform: translateX(0);
+    }
+    .drawer-backdrop.open {
+      display: block;
+    }
+    main.workspace {
+      padding: 20px 16px 40px;
+    }
+    h1.page-title {
+      font-size: 22px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .stat-card {
+      padding: 14px 15px;
+    }
+    .stat-val {
+      font-size: 24px;
+    }
+    .table-wrap {
+      display: none;
+    }
+    .mobile-task-list {
+      display: flex;
+    }
+    .modal-row {
+      grid-template-columns: 1fr;
+    }
+    .toast {
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+    }
   }
 </style>
 </head>
 <body>
+
+<div class="mobile-bar">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <button class="icon-btn" id="menuToggleBtn" aria-label="Buka menu navigasi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+    </button>
+    <div class="brand" style="padding:0;">
+      <div class="brand-mark" style="width:32px;height:32px;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5l2.2 2.2L21 15"/></svg>
+      </div>
+      <span class="brand-name" style="font-size:16px;">CampusTask</span>
+    </div>
+  </div>
+  <button class="btn btn-primary btn-sm" id="mobileNewTaskBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Tugas
+  </button>
+</div>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+
 <div class="app">
-  <aside>
-    <div class="brand"><div class="brand-badge">CT</div>CampusTask</div>
-    <nav>
-      <button class="nav-btn active" data-view="dashboard">Dashboard</button>
-      <button class="nav-btn" data-view="tasks">Daftar Tugas</button>
-      <button class="nav-btn" data-view="courses">Mata Kuliah</button>
-      <button class="nav-btn" data-view="members">Profil Anggota</button>
-      <button class="nav-btn" data-view="login">Login / Register</button>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#dashboard" onclick="event.preventDefault();switchView('dashboard');">
+      <div class="brand-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5l2.2 2.2L21 15"/></svg>
+      </div>
+      <span class="brand-name">CampusTask</span>
+    </a>
+
+    <nav class="nav-list" aria-label="Navigasi utama">
+      <button class="nav-btn active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-btn" data-view="tasks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Daftar Tugas
+        <span class="nav-badge" id="navTaskCount">4</span>
+      </button>
+      <button class="nav-btn" data-view="courses">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Mata Kuliah
+      </button>
+      <button class="nav-btn" data-view="members">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Profil Anggota
+      </button>
+      <button class="nav-btn" data-view="login">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Masuk / Daftar
+      </button>
     </nav>
-    <div class="group-chip">
-      <strong>Kelompok gajahsemut</strong>
-      IF-12-06 • CAK3EAB3<br />
-      API: <span id="apiStatus">Mode JSON Lokal</span>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-title">Kelompok gajahsemut</div>
+      <div class="sidebar-footer-meta">IF-12-06 - CAK3EAB3</div>
+      <div class="api-pill">
+        <span class="status-dot" id="apiDot"></span>
+        <span id="apiStatus">Mode JSON Lokal</span>
+      </div>
     </div>
   </aside>
 
-  <main>
-    <header class="topbar">
+  <main class="workspace">
+    <header class="page-header">
       <div>
-        <h1 id="pageTitle">Dashboard Tugas Kelompok</h1>
-        <div class="subtitle" id="pageSub">Pantau progres tugas kuliah dan kontribusi anggota secara terstruktur.</div>
+        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+        <p class="page-desc" id="pageSub">Ringkasan progres tugas perkuliahan dan kontribusi anggota kelompok.</p>
       </div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn btn-primary" id="newTaskBtn">+ Tambah Tugas</button>
+      <div class="header-actions" id="headerActions">
+        <button class="btn btn-primary" id="newTaskBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Tambah Tugas
+        </button>
       </div>
     </header>
 
@@ -174,175 +1127,522 @@
 </div>
 
 <!-- Modal Tambah / Edit Tugas -->
-<div class="modal-bg" id="taskModal">
-  <div class="modal">
-    <h3 id="modalTitle">Tambah Tugas Baru</h3>
-    <input type="hidden" id="editId" />
-    <div class="field"><label>Judul Tugas</label><input class="input" id="fTitle" placeholder="Mis. Wireframe Tugas 10" /></div>
-    <div class="field"><label>Mata Kuliah</label><select id="fCourse"></select></div>
-    <div class="field"><label>Penanggung Jawab</label><select id="fUser"></select></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-      <div class="field"><label>Prioritas</label><select id="fPriority"><option>High</option><option>Medium</option><option>Low</option></select></div>
-      <div class="field"><label>Status</label><select id="fStatus"><option>To Do</option><option>In Progress</option><option>Done</option></select></div>
+<div class="modal-bg" id="taskModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal" id="taskModalBox">
+    <div class="modal-head">
+      <h3 id="modalTitle">Tambah Tugas Baru</h3>
+      <button class="icon-btn" style="width:32px;height:32px;" onclick="closeModal()" aria-label="Tutup modal">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
-    <div class="field"><label>Deadline</label><input class="input" type="date" id="fDeadline" /></div>
+    <input type="hidden" id="editId" />
+    <div class="field">
+      <label for="fTitle">Judul Tugas</label>
+      <input class="input" id="fTitle" placeholder="Contoh: Wireframe Frontend Tugas 10" />
+    </div>
+    <div class="field">
+      <label for="fCourse">Mata Kuliah</label>
+      <select id="fCourse"></select>
+    </div>
+    <div class="field">
+      <label for="fUser">Penanggung Jawab</label>
+      <select id="fUser"></select>
+    </div>
+    <div class="modal-row">
+      <div class="field">
+        <label for="fPriority">Prioritas</label>
+        <select id="fPriority">
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fStatus">Status</label>
+        <select id="fStatus">
+          <option value="To Do">To Do</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Done">Done</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="fDeadline">Tenggat Waktu</label>
+      <input class="input" type="date" id="fDeadline" />
+    </div>
     <div class="modal-actions">
       <button class="btn btn-ghost" onclick="closeModal()">Batal</button>
-      <button class="btn btn-primary" onclick="saveTask()">Simpan</button>
+      <button class="btn btn-primary" onclick="saveTask()">Simpan Tugas</button>
     </div>
   </div>
 </div>
 
-<script>
-// Config Twelve-Factor (fallback lokal jika backend belum aktif saat demo Vercel)
-const API_BASE = window.CAMPUSTASK_API || 'http://localhost:3001/api';
+<!-- Toast Feedback -->
+<div class="toast" id="toastBox" role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+  <span id="toastMsg">Perubahan disimpan</span>
+</div>
 
-// Data Entitas JSON/Dict (Tanpa Database — sesuai syarat Tugas 9–13)
-let state = {
+<script>
+const API_BASE = window.CAMPUSTASK_API || 'http://localhost:5000/api';
+const STORAGE_KEY = 'campustask_gajahsemut_v2';
+
+const DEFAULT_DATA = {
   users: [
-    { id: 'u1', name: 'Yossika Putra Erlangga', nim: '103112430026', role: 'Anggota A — UI/UX, Frontend & AWS', email: 'yossika@student.telkomuniversity.ac.id' },
-    { id: 'u2', name: 'Afief Amar Purnomo', nim: '103112430067', role: 'Anggota — Kelompok gajahsemut', email: 'afief@student.telkomuniversity.ac.id' },
-    { id: 'u3', name: 'M. Omar Nadiv', nim: '103112430063', role: 'Anggota — Kelompok gajahsemut', email: 'omar@student.telkomuniversity.ac.id' },
-    { id: 'u4', name: 'Taufik Hafit Zakaria', nim: '103112430093', role: 'Anggota — Kelompok gajahsemut', email: 'taufik@student.telkomuniversity.ac.id' }
+    { id: 'u1', name: 'Yossika Putra Erlangga', nim: '103112430026', role: 'Anggota A - UI/UX, Frontend & AWS', email: 'yossika@student.telkomuniversity.ac.id' },
+    { id: 'u2', name: 'Afief Amar Purnomo', nim: '103112430067', role: 'Anggota B - Backend, Deployment & ALB', email: 'afief@student.telkomuniversity.ac.id' },
+    { id: 'u3', name: 'M. Omar Nadiv', nim: '103112430063', role: 'Anggota C - System Analyst & Cloud', email: 'omar@student.telkomuniversity.ac.id' },
+    { id: 'u4', name: 'Taufik Hafit Zakaria', nim: '103112430093', role: 'Anggota D - Cloud Architect & Integration', email: 'taufik@student.telkomuniversity.ac.id' }
   ],
   courses: [
     { id: 'c1', code: 'CAK3EAB3', name: 'Komputasi Awan dan Terdistribusi', lecturer: 'Pak Ipam', semester: '5' },
-    { id: 'c2', code: 'CAK3ABC2', name: 'Software Development', lecturer: 'Dosen Pengampu', semester: '5' },
-    { id: 'c3', code: 'CAK3DEF2', name: 'Keamanan Siber', lecturer: 'Dosen Pengampu', semester: '5' }
+    { id: 'c2', code: 'CAK3ABC2', name: 'Pengembangan Perangkat Lunak', lecturer: 'Dosen Pengampu', semester: '5' },
+    { id: 'c3', code: 'CAK3DEF2', name: 'Keamanan Informasi', lecturer: 'Dosen Pengampu', semester: '5' }
   ],
   tasks: [
-    { id: 't1', title: 'Konsep, 3 Entitas JSON & Tabel Fitur', courseId: 'c1', assigneeId: 'u1', deadline: '2026-12-30', priority: 'High', status: 'Done' },
-    { id: 't2', title: 'Wireframe Frontend & Esai Subnetting /24', courseId: 'c1', assigneeId: 'u1', deadline: '2026-12-31', priority: 'High', status: 'Done' },
-    { id: 't3', title: 'Implementasi Frontend HTTP & Deploy Vercel', courseId: 'c1', assigneeId: 'u1', deadline: '2027-01-02', priority: 'High', status: 'In Progress' },
-    { id: 't4', title: 'Setup EC2 Apache2 & ALB 4 Instance', courseId: 'c1', assigneeId: 'u1', deadline: '2027-01-05', priority: 'Medium', status: 'To Do' }
-  ],
-  view: 'dashboard',
-  filterCourse: '',
-  filterStatus: '',
-  search: ''
+    { id: 't1', title: 'Konsep Aplikasi, 3 Entitas JSON dan Tabel Fitur', courseId: 'c1', assigneeId: 'u1', deadline: '2026-12-30', priority: 'High', status: 'Done' },
+    { id: 't2', title: 'Wireframe Frontend dan Esai Subnetting /24', courseId: 'c1', assigneeId: 'u1', deadline: '2026-12-30', priority: 'High', status: 'Done' },
+    { id: 't3', title: 'Implementasi Backend Flask HTTP JSON API', courseId: 'c1', assigneeId: 'u2', deadline: '2026-12-31', priority: 'High', status: 'Done' },
+    { id: 't4', title: 'Implementasi Frontend Responsif dan Deploy Vercel', courseId: 'c1', assigneeId: 'u1', deadline: '2026-12-31', priority: 'High', status: 'In Progress' },
+    { id: 't5', title: 'Provisioning EC2 Apache2 dan Application Load Balancer', courseId: 'c1', assigneeId: 'u1', deadline: '2027-01-03', priority: 'Medium', status: 'To Do' }
+  ]
 };
 
-// Sinkronisasi HTTP ke Backend (jika tersedia)
-async function trySyncBackend() {
+function loadInitialData() {
   try {
-    const res = await fetch(`${API_BASE}/tasks`, { method: 'GET' });
-    if (!res.ok) return;
-    const tasks = await res.json();
-    const [uRes, cRes] = await Promise.all([fetch(`${API_BASE}/users`), fetch(`${API_BASE}/courses`)]);
-    if (uRes.ok && cRes.ok) {
-      state.users = await uRes.json();
-      state.courses = await cRes.json();
-      state.tasks = tasks;
-      document.getElementById('apiStatus').textContent = 'Backend HTTP Aktif';
-      render();
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.tasks) && Array.isArray(parsed.users) && Array.isArray(parsed.courses)) {
+        return parsed;
+      }
     }
   } catch (_) {}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
 }
+
+function persistLocal() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      users: state.users,
+      courses: state.courses,
+      tasks: state.tasks
+    }));
+  } catch (_) {}
+}
+
+const initial = loadInitialData();
+const state = {
+  users: initial.users,
+  courses: initial.courses,
+  tasks: initial.tasks,
+  view: 'dashboard',
+  authTab: 'login',
+  filterCourse: '',
+  filterStatus: '',
+  search: '',
+  isTransitioning: false
+};
 
 const getUser = id => state.users.find(u => u.id === id) || { name: '-' };
 const getCourse = id => state.courses.find(c => c.id === id) || { code: '-', name: '-' };
 
-function render() {
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
-  const root = document.getElementById('viewContent');
-  const title = document.getElementById('pageTitle');
-  const sub = document.getElementById('pageSub');
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toastBox');
+  const txt = document.getElementById('toastMsg');
+  txt.textContent = msg;
+  el.style.display = 'flex';
+  clearTimeout(toastTimer);
+  if (window.gsap) {
+    gsap.killTweensOf(el);
+    gsap.fromTo(el, { opacity: 0, y: 16, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: 'power3.out' });
+  }
+  toastTimer = setTimeout(() => {
+    if (window.gsap) {
+      gsap.to(el, { opacity: 0, y: 12, duration: 0.22, ease: 'power2.in', onComplete: () => { el.style.display = 'none'; } });
+    } else {
+      el.style.display = 'none';
+    }
+  }, 2600);
+}
 
-  if (state.view === 'dashboard') {
-    title.textContent = 'Dashboard Tugas Kelompok';
-    sub.textContent = 'Ringkasan gabungan dari entitas Tasks, Courses, dan Users.';
-    const done = state.tasks.filter(t => t.status === 'Done').length;
-    const prog = state.tasks.filter(t => t.status === 'In Progress').length;
-    const todo = state.tasks.filter(t => t.status === 'To Do').length;
-    root.innerHTML = `
-      <div class="stats">
-        <div class="stat-card"><div class="stat-label">Total Tugas</div><div class="stat-val">${state.tasks.length}</div></div>
-        <div class="stat-card"><div class="stat-label">Selesai</div><div class="stat-val" style="color:var(--success)">${done}</div></div>
-        <div class="stat-card"><div class="stat-label">Berjalan</div><div class="stat-val" style="color:var(--primary)">${prog}</div></div>
-        <div class="stat-card"><div class="stat-label">Mata Kuliah / Anggota</div><div class="stat-val">${state.courses.length} / ${state.users.length}</div></div>
-      </div>
-      <div class="card">
-        <h3 style="margin-bottom:12px;font-size:16px;">Aktivitas Tugas Terbaru</h3>
-        ${renderTasksTable(state.tasks.slice(0, 5))}
-      </div>`;
-  } else if (state.view === 'tasks') {
-    title.textContent = 'Daftar Tugas';
-    sub.textContent = 'Kelola operasi CRUD tugas lengkap dengan relasi mata kuliah dan penanggung jawab.';
-    const filtered = state.tasks.filter(t => {
-      if (state.filterCourse && t.courseId !== state.filterCourse) return false;
-      if (state.filterStatus && t.status !== state.filterStatus) return false;
-      if (state.search && !t.title.toLowerCase().includes(state.search.toLowerCase())) return false;
-      return true;
+async function trySyncBackend() {
+  try {
+    const res = await fetch(`${API_BASE}/tasks`, { method: 'GET' });
+    if (!res.ok) return;
+    document.getElementById('apiStatus').textContent = 'Backend HTTP Aktif';
+    document.getElementById('apiDot').classList.add('online');
+  } catch (_) {}
+}
+
+function closeMobileDrawer() {
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('drawerBackdrop').classList.remove('open');
+}
+
+function openMobileDrawer() {
+  document.getElementById('sidebar').classList.add('mobile-open');
+  document.getElementById('drawerBackdrop').classList.add('open');
+}
+
+function switchView(nextView) {
+  closeMobileDrawer();
+  if (state.view === nextView || state.isTransitioning) return;
+  const root = document.getElementById('viewContent');
+  if (window.gsap) {
+    state.isTransitioning = true;
+    gsap.to(root, {
+      opacity: 0,
+      y: -10,
+      duration: 0.16,
+      ease: 'power2.in',
+      onComplete: () => {
+        state.view = nextView;
+        render(true);
+        state.isTransitioning = false;
+      }
     });
-    root.innerHTML = `
-      <div class="toolbar">
-        <input class="input grow" placeholder="Cari judul tugas..." value="${state.search}" oninput="state.search=this.value;render()" />
-        <select onchange="state.filterCourse=this.value;render()">
-          <option value="">Semua Mata Kuliah</option>
-          ${state.courses.map(c => `<option value="${c.id}" ${state.filterCourse===c.id?'selected':''}>${c.code} - ${c.name}</option>`).join('')}
-        </select>
-        <select onchange="state.filterStatus=this.value;render()">
-          <option value="">Semua Status</option>
-          ${['To Do','In Progress','Done'].map(s => `<option ${state.filterStatus===s?'selected':''}>${s}</option>`).join('')}
-        </select>
-      </div>
-      <div class="card">${renderTasksTable(filtered)}</div>`;
-  } else if (state.view === 'courses') {
-    title.textContent = 'Daftar Mata Kuliah';
-    sub.textContent = 'Entitas Courses yang terhubung dengan daftar tugas mahasiswa.';
-    root.innerHTML = `<div class="card"><table>
-      <thead><tr><th>Kode</th><th>Mata Kuliah</th><th>Dosen</th><th>Semester</th><th>Jumlah Tugas</th></tr></thead>
-      <tbody>${state.courses.map(c => `<tr>
-        <td><strong>${c.code}</strong></td><td>${c.name}</td><td>${c.lecturer}</td><td>Semester ${c.semester}</td>
-        <td><span class="badge b-prog">${state.tasks.filter(t=>t.courseId===c.id).length} tugas</span></td>
-      </tr>`).join('')}</tbody></table></div>`;
-  } else if (state.view === 'members') {
-    title.textContent = 'Profil Anggota Kelompok gajahsemut';
-    sub.textContent = 'Kelas IF-12-06 • CAK3EAB3 Komputasi Awan dan Terdistribusi (Halaman Khusus Tugas 12).';
-    root.innerHTML = `<div class="members-grid">${state.users.map(u => {
-      const init = u.name.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
-      const total = state.tasks.filter(t => t.assigneeId === u.id).length;
-      return `<div class="member-card">
-        <div class="avatar">${init}</div>
-        <h3 style="font-size:16px;margin-top:4px;">${u.name}</h3>
-        <div style="font-size:13px;font-weight:700;color:var(--primary);">NIM: ${u.nim}</div>
-        <div style="font-size:12.5px;color:var(--muted);">${u.role}</div>
-        <div style="font-size:12px;color:var(--muted);">${u.email}</div>
-        <div style="margin-top:6px;"><span class="badge b-done">${total} tugas tercatat</span></div>
-      </div>`;
-    }).join('')}</div>`;
-  } else if (state.view === 'login') {
-    title.textContent = 'Login & Register';
-    sub.textContent = 'Simulasi autentikasi pengguna pada aplikasi CampusTask.';
-    root.innerHTML = `<div class="auth-wrap">
-      <h3 style="margin-bottom:16px;">Masuk ke CampusTask</h3>
-      <div class="field"><label>Email Telkom University</label><input class="input" placeholder="nama@student.telkomuniversity.ac.id" /></div>
-      <div class="field"><label>Password</label><input class="input" type="password" placeholder="••••••••" /></div>
-      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="alert('Login simulasi berhasil! Mengarah ke Dashboard.');state.view='dashboard';render();">Masuk</button>
-    </div>`;
+  } else {
+    state.view = nextView;
+    render(false);
   }
 }
 
-function renderTasksTable(list) {
-  if (!list.length) return '<div style="padding:18px;text-align:center;color:var(--muted);">Belum ada tugas yang cocok.</div>';
-  return `<table><thead><tr><th>Tugas</th><th>Mata Kuliah</th><th>Penanggung Jawab</th><th>Prioritas</th><th>Status</th><th>Deadline</th><th>Aksi</th></tr></thead><tbody>
-    ${list.map(t => {
-      const c = getCourse(t.courseId), u = getUser(t.assigneeId);
-      const stCls = t.status==='Done'?'b-done':t.status==='In Progress'?'b-prog':'b-todo';
-      const prCls = t.priority==='High'?'b-high':'b-med';
-      return `<tr>
-        <td><strong>${t.title}</strong></td>
-        <td>${c.code}</td>
-        <td>${u.name}</td>
+function animateEntrance(isPageSwitch) {
+  if (!window.gsap) return;
+  const root = document.getElementById('viewContent');
+  const titleEl = document.getElementById('pageTitle');
+  const subEl = document.getElementById('pageSub');
+
+  if (isPageSwitch) {
+    gsap.fromTo([titleEl, subEl], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.04, ease: 'power3.out' });
+  }
+  gsap.fromTo(root, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.34, ease: 'power3.out' });
+
+  const items = root.querySelectorAll('.anim-item');
+  if (items.length) {
+    gsap.fromTo(items, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.38, stagger: 0.045, ease: 'power3.out', clearProps: 'transform' });
+  }
+
+  // Smooth number count-up on Dashboard KPIs
+  root.querySelectorAll('.count-up').forEach(el => {
+    const target = Number(el.dataset.target || 0);
+    const obj = { val: 0 };
+    gsap.to(obj, {
+      val: target,
+      duration: 0.55,
+      ease: 'power2.out',
+      onUpdate: () => { el.textContent = Math.round(obj.val); }
+    });
+  });
+}
+
+function render(animate = false) {
+  document.getElementById('navTaskCount').textContent = state.tasks.length;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
+
+  const root = document.getElementById('viewContent');
+  const title = document.getElementById('pageTitle');
+  const sub = document.getElementById('pageSub');
+  const actions = document.getElementById('headerActions');
+
+  actions.style.display = state.view === 'login' ? 'none' : 'flex';
+
+  if (state.view === 'dashboard') {
+    title.textContent = 'Dashboard';
+    sub.textContent = 'Ringkasan gabungan dari entitas Tasks, Courses, dan Users Kelompok gajahsemut.';
+    const done = state.tasks.filter(t => t.status === 'Done').length;
+    const prog = state.tasks.filter(t => t.status === 'In Progress').length;
+    const pct = state.tasks.length ? Math.round((done / state.tasks.length) * 100) : 0;
+
+    root.innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-card anim-item">
+          <div class="stat-top">
+            <span class="stat-label">Total Tugas</span>
+            <span class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </span>
+          </div>
+          <div class="stat-val count-up" data-target="${state.tasks.length}">${state.tasks.length}</div>
+          <div class="stat-foot">${pct}% selesai keseluruhan</div>
+        </div>
+
+        <div class="stat-card anim-item">
+          <div class="stat-top">
+            <span class="stat-label">Selesai</span>
+            <span class="stat-icon is-green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </span>
+          </div>
+          <div class="stat-val count-up" data-target="${done}">${done}</div>
+          <div class="stat-foot">Tugas tuntas</div>
+        </div>
+
+        <div class="stat-card anim-item">
+          <div class="stat-top">
+            <span class="stat-label">Berjalan</span>
+            <span class="stat-icon is-sky">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </span>
+          </div>
+          <div class="stat-val count-up" data-target="${prog}">${prog}</div>
+          <div class="stat-foot">Sedang dikerjakan</div>
+        </div>
+
+        <div class="stat-card anim-item">
+          <div class="stat-top">
+            <span class="stat-label">Mata Kuliah / Tim</span>
+            <span class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            </span>
+          </div>
+          <div class="stat-val">${state.courses.length} / ${state.users.length}</div>
+          <div class="stat-foot">Aktif semester 5</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="card anim-item">
+          <div class="card-head">
+            <h2 class="card-title">Aktivitas Tugas Terbaru</h2>
+            <button class="btn btn-ghost btn-sm" onclick="switchView('tasks')">Lihat Semua</button>
+          </div>
+          ${renderTasksView(state.tasks.slice(0, 5))}
+        </div>
+
+        <div class="card anim-item">
+          <div class="card-head">
+            <h2 class="card-title">Progres Mata Kuliah</h2>
+            <button class="btn btn-ghost btn-sm" onclick="switchView('courses')">Detail</button>
+          </div>
+          <div class="progress-list">
+            ${state.courses.map(c => {
+              const cTasks = state.tasks.filter(t => t.courseId === c.id);
+              const cDone = cTasks.filter(t => t.status === 'Done').length;
+              const cPct = cTasks.length ? Math.round((cDone / cTasks.length) * 100) : 0;
+              return `
+                <div>
+                  <div class="progress-row-head">
+                    <span class="progress-title">${c.code} - ${c.name}</span>
+                    <span class="progress-pct">${cPct}%</span>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill" style="width:${cPct}%"></div></div>
+                  <div class="progress-meta">${cDone} dari ${cTasks.length} tugas selesai - ${c.lecturer}</div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>`;
+  } else if (state.view === 'tasks') {
+    title.textContent = 'Daftar Tugas';
+    sub.textContent = 'Kelola operasi CRUD tugas lengkap dengan filter mata kuliah, pencarian, dan status cepat.';
+    const filtered = getFilteredTasks();
+    root.innerHTML = `
+      <div class="toolbar anim-item">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="input" id="searchInput" placeholder="Cari judul tugas..." value="${escapeHtml(state.search)}" oninput="handleSearch(this.value)" />
+        </div>
+        <select aria-label="Filter mata kuliah" onchange="state.filterCourse=this.value;renderTasksOnly();">
+          <option value="">Semua Mata Kuliah</option>
+          ${state.courses.map(c => `<option value="${c.id}" ${state.filterCourse === c.id ? 'selected' : ''}>${c.code} - ${c.name}</option>`).join('')}
+        </select>
+        <select aria-label="Filter status" onchange="state.filterStatus=this.value;renderTasksOnly();">
+          <option value="">Semua Status</option>
+          ${['To Do', 'In Progress', 'Done'].map(s => `<option value="${s}" ${state.filterStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
+        </select>
+      </div>
+      <div class="card anim-item" id="tasksContainer">${renderTasksView(filtered)}</div>`;
+  } else if (state.view === 'courses') {
+    title.textContent = 'Mata Kuliah';
+    sub.textContent = 'Daftar mata kuliah aktif beserta dosen pengampu dan jumlah tugas terkait.';
+    root.innerHTML = `
+      <div class="courses-grid">
+        ${state.courses.map(c => {
+          const cTasks = state.tasks.filter(t => t.courseId === c.id);
+          const cDone = cTasks.filter(t => t.status === 'Done').length;
+          const cPct = cTasks.length ? Math.round((cDone / cTasks.length) * 100) : 0;
+          return `
+            <div class="course-card anim-item">
+              <div class="course-top">
+                <span class="code-pill">${c.code}</span>
+                <span class="badge b-prog">${cTasks.length} tugas</span>
+              </div>
+              <div class="course-name">${c.name}</div>
+              <div class="course-meta">
+                <span>Dosen: ${c.lecturer}</span>
+                <span>Semester ${c.semester}</span>
+              </div>
+              <div style="margin-top:auto;padding-top:6px;">
+                <div class="progress-row-head">
+                  <span style="font-size:12px;color:var(--muted);">Progres</span>
+                  <span class="progress-pct">${cPct}%</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width:${cPct}%"></div></div>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>`;
+  } else if (state.view === 'members') {
+    title.textContent = 'Profil Anggota Kelompok gajahsemut';
+    sub.textContent = 'Kelas IF-12-06 - CAK3EAB3 Komputasi Awan dan Terdistribusi.';
+    root.innerHTML = `
+      <div class="members-grid">
+        ${state.users.map(u => {
+          const init = u.name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+          const total = state.tasks.filter(t => t.assigneeId === u.id).length;
+          const done = state.tasks.filter(t => t.assigneeId === u.id && t.status === 'Done').length;
+          return `
+            <div class="member-card anim-item">
+              <div class="member-head">
+                <div class="avatar">${init}</div>
+                <div>
+                  <div class="member-name">${u.name}</div>
+                  <div class="member-nim">NIM ${u.nim}</div>
+                </div>
+              </div>
+              <div class="member-role">${u.role}</div>
+              <div class="member-email">${u.email}</div>
+              <div class="member-foot">
+                <span class="badge b-done">${done} selesai</span>
+                <span class="badge b-todo">${total} total tugas</span>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>`;
+  } else if (state.view === 'login') {
+    title.textContent = state.authTab === 'login' ? 'Masuk ke CampusTask' : 'Daftar Akun Baru';
+    sub.textContent = 'Simulasi autentikasi mahasiswa Telkom University untuk akses dashboard kelompok.';
+    root.innerHTML = `
+      <div class="auth-wrap anim-item">
+        <div class="auth-tabs">
+          <button class="auth-tab ${state.authTab === 'login' ? 'active' : ''}" onclick="state.authTab='login';render(false);">Masuk</button>
+          <button class="auth-tab ${state.authTab === 'register' ? 'active' : ''}" onclick="state.authTab='register';render(false);">Daftar</button>
+        </div>
+        ${state.authTab === 'register' ? `
+          <div class="field"><label for="authName">Nama Lengkap</label><input class="input" id="authName" placeholder="Yossika Putra Erlangga" /></div>
+          <div class="field"><label for="authNim">NIM</label><input class="input" id="authNim" placeholder="103112430026" /></div>
+        ` : ''}
+        <div class="field"><label for="authEmail">Email Telkom University</label><input class="input" id="authEmail" type="email" placeholder="nama@student.telkomuniversity.ac.id" /></div>
+        <div class="field"><label for="authPass">Kata Sandi</label><input class="input" id="authPass" type="password" placeholder="Masukkan kata sandi" /></div>
+        <button class="btn btn-primary" style="width:100%;margin-top:4px;" onclick="handleAuthSubmit()">
+          ${state.authTab === 'login' ? 'Masuk ke Dashboard' : 'Buat Akun Sekarang'}
+        </button>
+      </div>`;
+  }
+
+  if (animate) animateEntrance(true);
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+}
+
+function getFilteredTasks() {
+  return state.tasks.filter(t => {
+    if (state.filterCourse && t.courseId !== state.filterCourse) return false;
+    if (state.filterStatus && t.status !== state.filterStatus) return false;
+    if (state.search && !t.title.toLowerCase().includes(state.search.toLowerCase())) return false;
+    return true;
+  });
+}
+
+function handleSearch(val) {
+  state.search = val;
+  renderTasksOnly();
+}
+
+function renderTasksOnly() {
+  const box = document.getElementById('tasksContainer');
+  if (box) box.innerHTML = renderTasksView(getFilteredTasks());
+}
+
+function renderTasksView(list) {
+  if (!list.length) {
+    return `
+      <div class="empty-state">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="13" y2="14"/></svg>
+        <div style="font-size:14px;font-weight:600;color:var(--text);">Belum ada tugas yang cocok</div>
+        <div style="font-size:13px;">Ubah kata kunci pencarian atau tambahkan tugas baru.</div>
+      </div>`;
+  }
+
+  const desktopRows = list.map(t => {
+    const c = getCourse(t.courseId);
+    const u = getUser(t.assigneeId);
+    const stCls = t.status === 'Done' ? 'b-done' : t.status === 'In Progress' ? 'b-prog' : 'b-todo';
+    const prCls = t.priority === 'High' ? 'b-high' : t.priority === 'Medium' ? 'b-med' : 'b-low';
+    return `
+      <tr>
+        <td><div class="task-name">${escapeHtml(t.title)}</div></td>
+        <td><span class="code-pill">${escapeHtml(c.code)}</span></td>
+        <td>${escapeHtml(u.name)}</td>
         <td><span class="badge ${prCls}">${t.priority}</span></td>
-        <td><span class="badge ${stCls}">${t.status}</span></td>
-        <td>${t.deadline}</td>
-        <td style="white-space:nowrap;">
-          <button class="btn btn-ghost" style="padding:5px 9px;font-size:12px;" onclick="editTask('${t.id}')">Edit</button>
-          <button class="btn btn-danger" style="padding:5px 9px;font-size:12px;" onclick="delTask('${t.id}')">Hapus</button>
+        <td><button class="badge badge-btn ${stCls}" title="Klik untuk ganti status" onclick="cycleStatus('${t.id}')">${t.status}</button></td>
+        <td style="white-space:nowrap;">${t.deadline}</td>
+        <td>
+          <div class="action-group">
+            <button class="btn btn-ghost btn-sm" onclick="editTask('${t.id}')">Edit</button>
+            <button class="btn btn-danger-soft btn-sm" onclick="delTask('${t.id}')">Hapus</button>
+          </div>
         </td>
       </tr>`;
-    }).join('')}</tbody></table>`;
+  }).join('');
+
+  const mobileCards = list.map(t => {
+    const c = getCourse(t.courseId);
+    const u = getUser(t.assigneeId);
+    const stCls = t.status === 'Done' ? 'b-done' : t.status === 'In Progress' ? 'b-prog' : 'b-todo';
+    const prCls = t.priority === 'High' ? 'b-high' : t.priority === 'Medium' ? 'b-med' : 'b-low';
+    return `
+      <div class="mobile-task-card">
+        <div class="task-name">${escapeHtml(t.title)}</div>
+        <div class="mobile-task-meta">
+          <span class="code-pill">${escapeHtml(c.code)}</span>
+          <span class="badge ${prCls}">${t.priority}</span>
+          <button class="badge badge-btn ${stCls}" onclick="cycleStatus('${t.id}')">${t.status}</button>
+        </div>
+        <div class="mobile-task-foot">
+          <span>${escapeHtml(u.name)} - ${t.deadline}</span>
+          <div class="action-group">
+            <button class="btn btn-ghost btn-sm" onclick="editTask('${t.id}')">Edit</button>
+            <button class="btn btn-danger-soft btn-sm" onclick="delTask('${t.id}')">Hapus</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tugas</th>
+            <th>Mata Kuliah</th>
+            <th>Penanggung Jawab</th>
+            <th>Prioritas</th>
+            <th>Status</th>
+            <th>Deadline</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>${desktopRows}</tbody>
+      </table>
+    </div>
+    <div class="mobile-task-list">${mobileCards}</div>`;
+}
+
+function cycleStatus(id) {
+  const order = ['To Do', 'In Progress', 'Done'];
+  const task = state.tasks.find(t => t.id === id);
+  if (!task) return;
+  task.status = order[(order.indexOf(task.status) + 1) % order.length];
+  persistLocal();
+  fetch(`${API_BASE}/tasks/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(task) }).catch(() => {});
+  render(false);
+  showToast(`Status diubah ke ${task.status}`);
 }
 
 function openModal(task) {
@@ -356,15 +1656,40 @@ function openModal(task) {
   document.getElementById('fPriority').value = task ? task.priority : 'High';
   document.getElementById('fStatus').value = task ? task.status : 'To Do';
   document.getElementById('fDeadline').value = task ? task.deadline : '2027-01-05';
-  document.getElementById('taskModal').classList.add('open');
+
+  const bg = document.getElementById('taskModal');
+  const box = document.getElementById('taskModalBox');
+  bg.classList.add('open');
+  if (window.gsap) {
+    gsap.fromTo(bg, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'power2.out' });
+    gsap.fromTo(box, { opacity: 0, scale: 0.95, y: 12 }, { opacity: 1, scale: 1, y: 0, duration: 0.26, ease: 'power3.out' });
+  }
+  setTimeout(() => document.getElementById('fTitle').focus(), 60);
 }
-function closeModal() { document.getElementById('taskModal').classList.remove('open'); }
-function editTask(id) { openModal(state.tasks.find(t => t.id === id)); }
+
+function closeModal() {
+  const bg = document.getElementById('taskModal');
+  const box = document.getElementById('taskModalBox');
+  if (window.gsap && bg.classList.contains('open')) {
+    gsap.to(box, { opacity: 0, scale: 0.96, y: 8, duration: 0.16, ease: 'power2.in' });
+    gsap.to(bg, { opacity: 0, duration: 0.18, ease: 'power2.in', onComplete: () => bg.classList.remove('open') });
+  } else {
+    bg.classList.remove('open');
+  }
+}
+
+function editTask(id) {
+  openModal(state.tasks.find(t => t.id === id));
+}
+
 function delTask(id) {
   state.tasks = state.tasks.filter(t => t.id !== id);
-  fetch(`${API_BASE}/tasks/${id}`, { method: 'DELETE' }).catch(()=>{});
-  render();
+  persistLocal();
+  fetch(`${API_BASE}/tasks/${id}`, { method: 'DELETE' }).catch(() => {});
+  render(false);
+  showToast('Tugas berhasil dihapus');
 }
+
 function saveTask() {
   const id = document.getElementById('editId').value;
   const payload = {
@@ -374,24 +1699,50 @@ function saveTask() {
     assigneeId: document.getElementById('fUser').value,
     priority: document.getElementById('fPriority').value,
     status: document.getElementById('fStatus').value,
-    deadline: document.getElementById('fDeadline').value
+    deadline: document.getElementById('fDeadline').value || '2027-01-05'
   };
   if (id) {
     const idx = state.tasks.findIndex(t => t.id === id);
     if (idx >= 0) state.tasks[idx] = payload;
-    fetch(`${API_BASE}/tasks/${id}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) }).catch(()=>{});
+    fetch(`${API_BASE}/tasks/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).catch(() => {});
+    showToast('Tugas berhasil diperbarui');
   } else {
     state.tasks.unshift(payload);
-    fetch(`${API_BASE}/tasks`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) }).catch(()=>{});
+    fetch(`${API_BASE}/tasks`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).catch(() => {});
+    showToast('Tugas baru berhasil ditambahkan');
   }
+  persistLocal();
   closeModal();
-  render();
+  render(false);
 }
 
-document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => { state.view = b.dataset.view; render(); });
-document.getElementById('newTaskBtn').onclick = () => openModal(null);
-render();
-trySyncBackend();
+function handleAuthSubmit() {
+  const label = state.authTab === 'login' ? 'Berhasil masuk ke CampusTask' : 'Akun berhasil terdaftar';
+  showToast(label);
+  switchView('dashboard');
+}
+
+document.querySelectorAll('.nav-btn').forEach(b => {
+  b.addEventListener('click', () => switchView(b.dataset.view));
+});
+document.getElementById('newTaskBtn').addEventListener('click', () => openModal(null));
+document.getElementById('mobileNewTaskBtn').addEventListener('click', () => openModal(null));
+document.getElementById('menuToggleBtn').addEventListener('click', openMobileDrawer);
+document.getElementById('drawerBackdrop').addEventListener('click', closeMobileDrawer);
+document.getElementById('taskModal').addEventListener('click', e => {
+  if (e.target.id === 'taskModal') closeModal();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModal();
+    closeMobileDrawer();
+  }
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  render(true);
+  trySyncBackend();
+});
 </script>
 </body>
 </html>
